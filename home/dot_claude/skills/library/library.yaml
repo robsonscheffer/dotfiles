@@ -11,6 +11,10 @@ default_dirs:
 
 library:
   skills:
+    - name: frontend-design
+      description: Pick a deliberate visual direction (typography, aesthetic) before building UI, so it does not read as a template
+      source: https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md
+
     - name: grill-me
       description: Socratic flashcard drill for any topic — questions, wrong answers, hints, and progress tracking
       source: https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md
