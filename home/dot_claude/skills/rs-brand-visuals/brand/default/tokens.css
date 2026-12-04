@@ -1,0 +1,41 @@
+/* Generated from tokens.json. Do not edit: regenerate it with the tokens-css script. */
+:root {
+  --white: #FEFEFE;
+  --ground: #F5F6F8;
+  --ink: #14181F;
+  --body: #4A5361;
+  --link: #1F5FBF;
+  --line: #D5D9E0;
+  --accent: #1F5FBF;
+  --primary: #274472;
+  --deep: #0F1A2E;
+  --tint-base: #E6EEFA;
+  --tint-base-deep: #CFE0F7;
+  --tint-rose: #F8E4EA;
+  --tint-neutral: #ECEEF2;
+  --tile-base-fill: #E6EEFA;
+  --tile-base-border: #A9C3EC;
+  --tile-base-text: #17407F;
+  --tile-sky-fill: #E3F3F7;
+  --tile-sky-border: #9ACFDC;
+  --tile-sky-text: #0E4A5C;
+  --tile-sand-fill: #F6EEDC;
+  --tile-sand-border: #DCC48F;
+  --tile-sand-text: #5C4310;
+  --tile-rose-fill: #F8E4EA;
+  --tile-rose-border: #E3A9BC;
+  --tile-rose-text: #6B1F3A;
+  --tile-accent-fill: #1F5FBF;
+  --tile-accent-border: #1F5FBF;
+  --tile-accent-text: #FEFEFE;
+  --pattern-step-a: #8FB0E3;
+  --pattern-step-b: #C7B6EA;
+  --pattern-edge-base: #7EA3DA;
+  --pattern-edge-neutral: #9AA2B1;
+  --pattern-alert: #B3261E;
+  --pattern-row-alt: #EEF0F3;
+  --pattern-grid-alt: #E8EBF0;
+  --pattern-table-edge: #CBD0D9;
+  --font-head: Georgia, 'Times New Roman', serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Visual</title>
+    <style>
+      /* BRAND-CSS: the skill fills this in from the brand pack (fonts, colors, looks, tiles) */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--surface);
+        color: var(--body);
+        font: 400 16px/1.5 var(--font-body);
+      }
+      /* The lead-in line above the title: body font, semibold, body color, sentence case. The accent stays for the data. */
+      .eyebrow {
+        font: 600 14px var(--font-body);
+        color: var(--body);
+      }
+      /* A data or diagram frame titles in the body font, bold. The headline font stays for the
+         numbers in stat tiles. */
+      h1 {
+        font: 700 40px/1.15 var(--font-body);
+        color: var(--ink);
+        margin: 8px 0;
+      }
+      .sub {
+        margin-bottom: 28px;
+      }
+      .mock {
+        display: inline-block;
+        font: 600 12px var(--font-body);
+        color: var(--ink);
+        background: var(--line);
+        border-radius: 4px;
+        padding: 2px 8px;
+        margin-left: 10px;
+        vertical-align: 1px;
+      }
+      /* Stat tiles: a tinted card with a matching border, the number in the headline font and the
+         label in the body font. Each tile's colors come from the brand pack (tokens.json tiles). */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+      .stat {
+        background: var(--tile);
+        border: 2px solid var(--tile-edge);
+        border-radius: 20px;
+        padding: 18px 20px 16px;
+        color: var(--tile-ink);
+      }
+      .stat .n {
+        font: 400 56px/0.95 var(--font-head);
+      }
+      .stat .n small {
+        font: 600 0.32em var(--font-body);
+      }
+      .stat .l {
+        font: 600 14px var(--font-body);
+        margin-top: 8px;
+      }
+      .chart-title {
+        font: 600 18px var(--font-body);
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+      .legend {
+        display: flex;
+        gap: 24px;
+        margin: 4px 0 8px;
+        font: 500 14px var(--font-body);
+      }
+      .legend i {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        margin-right: 6px;
+        vertical-align: -1px;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      svg .tick {
+        font: 400 12px var(--font-body);
+        fill: var(--body);
+      }
+      svg .val {
+        font: 600 15px var(--font-body);
+        fill: var(--ink);
+      }
+      svg .val-sub {
+        font: 400 13px var(--font-body);
+        fill: var(--body);
+      }
+      svg .cat {
+        font: 600 15px var(--font-body);
+        fill: var(--ink);
+      }
+      svg .cat-sub {
+        font: 400 13px var(--font-body);
+        fill: var(--body);
+      }
+      .quip {
+        font: 500 16px var(--font-body);
+        color: var(--quip);
+        margin-top: 20px;
+      }
+      details {
+        margin-top: 20px;
+      }
+      summary {
+        cursor: pointer;
+        font: 600 14px var(--font-body);
+        color: var(--link);
+      }
+      table {
+        border-collapse: collapse;
+        margin-top: 10px;
+        width: 100%;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      th {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .notes {
+        margin-top: 24px;
+        font-size: 13px;
+      }
+      .notes p {
+        margin: 4px 0;
+      }
+      .notes b {
+        color: var(--ink);
+      }
+      a {
+        color: var(--link);
+      }
+
+      /* layout: "page": readable page on off-white, with a numbers table */
+      .page main {
+        max-width: 880px;
+        margin: 48px auto;
+        padding: 0 24px;
+      }
+      .page .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 28px 32px;
+      }
+
+      /* layout: "image": fixed 1600x900 frame for a 16:9 PNG (Slack, decks). */
+      .image body {
+        width: 1600px;
+        height: 900px;
+        overflow: hidden;
+      }
+      .image main {
+        width: 1600px;
+        height: 900px;
+        padding: 72px 96px 56px;
+        display: grid;
+        grid-template-columns: 640px 1fr;
+        grid-template-rows: 1fr auto;
+        gap: 40px 64px;
+      }
+      .image h1 {
+        font-size: 54px;
+        line-height: 1.05;
+        margin: 10px 0 0;
+      }
+      .image .eyebrow {
+        font-size: 18px;
+      }
+      .image .mock {
+        font-size: 15px;
+      }
+      .image .sub {
+        font-size: 25px;
+        line-height: 1.4;
+        margin: 18px 0 0;
+      }
+      .image .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px 24px;
+        margin: 44px 0 0;
+      }
+      .image .stat {
+        border-radius: 26px;
+        padding: 22px 24px 20px;
+      }
+      .image .stat .n {
+        font-size: 88px;
+      }
+      .image .stat .l {
+        font-size: 21px;
+        margin-top: 8px;
+      }
+      .image .quip {
+        font-size: 21px;
+        margin-top: 30px;
+      }
+      .image .chart-title {
+        font-size: 28px;
+      }
+      .image .legend {
+        font-size: 22px;
+        gap: 28px;
+        margin: 12px 0 6px;
+      }
+      .image .legend i {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+      }
+      .image svg .tick {
+        font-size: 18px;
+      }
+      .image svg .val {
+        font-size: 24px;
+      }
+      .image svg .cat {
+        font-size: 24px;
+      }
+      .image svg .cat-sub {
+        font-size: 20px;
+      }
+      .image svg .val-sub {
+        font-size: 18px;
+      }
+      .image .notes {
+        grid-column: 1 / 3;
+        font-size: 18px;
+        color: var(--body);
+        margin: 0;
+      }
+      .image .notes b {
+        color: inherit;
+        font-weight: 400;
+      }
+      .image details,
+      .image .notes a {
+        display: none;
+      }
+
+      /* Copy image / Save PNG. Never part of an exported image. */
+      .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 16px;
+        margin-bottom: 8px;
+      }
+      .actions button {
+        font: 600 14px var(--font-body);
+        color: var(--link);
+        background: none;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 4px 12px;
+        cursor: pointer;
+      }
+      .actions button:hover {
+        border-color: var(--link);
+      }
+      .image .actions {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        margin: 0;
+        z-index: 2;
+      }
+      /* after the .image sizes, so it wins in both layouts */
+      svg .val.val-tight {
+        font-size: 12px;
+      }
+      .image svg .val.val-tight {
+        font-size: 18px;
+      }
+      /* #video: the chart alone at 1920x1080 for a film scene. SVG text is in viewBox units,
+         drawn 1.6x, so every label lands at 30px or more. */
+      .video body,
+      .video main {
+        width: 1920px;
+        height: 1080px;
+      }
+      .video main {
+        display: flex;
+        flex-direction: column;
+        padding: 56px 80px 40px;
+        gap: 16px;
+      }
+      .video .vhead {
+        display: flex;
+        align-items: center;
+        gap: 40px;
+      }
+      .video .chart-title {
+        font: 600 44px var(--font-body);
+        color: var(--ink);
+        margin: 0;
+      }
+      .video .mock {
+        font-size: 30px;
+        margin: 0;
+      }
+      .video .legend {
+        font-size: 34px;
+        gap: 36px;
+        margin: 0;
+      }
+      .video .legend i {
+        width: 24px;
+        height: 24px;
+      }
+      .video #plot svg {
+        width: 1760px;
+        height: auto;
+      }
+      .video svg .tick,
+      .video svg .cat-sub,
+      .video svg .val-sub,
+      .video svg .val.val-tight {
+        font-size: 19px;
+      }
+      .video svg .val,
+      .video svg .cat {
+        font-size: 22px;
+      }
+      .video .notes {
+        font-size: 30px;
+        margin-top: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script>
+      // Edit only DATA. Everything below it draws the page.
+      const DATA = {
+        layout: "page", // keep "page": add #image to the URL, or run snapshot.ts --image, for the 16:9 PNG
+        look: "calm", // a look from the brand pack (calm, deep, bold or soft in the bundled one): the user's saved look (settings), unless they asked for another
+        mockup: true, // true while any number is made up: shows the badge
+        eyebrow: "Brand · Team name",
+        title: "One line that states the point.", // image layout: up to two short lines, use \n
+        sub: "What this covers and the window. One sentence.",
+        stats: [
+          { n: "412", l: "customers raised their order" }, // tint: a tile name from the brand pack (sky, sand or rose in the bundled one); default is the look's own tile
+          { n: "0", small: "of 5,207", l: "errors" },
+        ],
+        chart: {
+          type: "columns", // "columns" (periods or groups), "bars" (ranked categories), "line" (many periods)
+          title: "Signups per week",
+          // role "point" is the accent: the series the reader must see. "context" is the base series. Use "point" once.
+          series: [
+            { name: "Visited", role: "context" },
+            { name: "Signed up", role: "point" },
+          ],
+          rows: [
+            { label: "Week 1", sub: "5%", values: [30, 4] },
+            { label: "Week 2", sub: "25%", values: [139, 25] },
+            { label: "Week 3", sub: "50%", values: [339, 73] },
+            { label: "Week 4", sub: "50%", values: [258, 30] },
+          ],
+          unit: "",
+          share: false, // bars only: show each value's share of the total after it
+        },
+        quip: "", // optional one-line aside in the primary color
+        source: "Name the dashboard, query or tool, and the date range.",
+        caveat: "", // optional "Read with care" line, for small samples or partial days
+        link: null, // optional { text, href } to the live chart
+      };
+
+      const ROLE = {
+        context: "--context",
+        point: "--point",
+        third: "--third",
+        fourth: "--fourth",
+        fifth: "--fifth",
+        sixth: "--sixth",
+        seventh: "--seventh",
+        eighth: "--eighth",
+      };
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      const fmt = (n) =>
+        Number(n).toLocaleString("en-US") + (DATA.chart.unit || "");
+      const NS = "http://www.w3.org/2000/svg";
+      const el = (tag, attrs, text) => {
+        const e = document.createElementNS(NS, tag);
+        for (const k in attrs) e.setAttribute(k, attrs[k]);
+        if (text != null) e.textContent = text;
+        return e;
+      };
+      const color = (s) => `var(${ROLE[s.role] || "--context"})`;
+      // Round ticks, at most 5 steps: 22 gives 0-25 by 5, 339 gives 0-400 by 100.
+      const niceMax = (top) => {
+        const mag = 10 ** Math.floor(Math.log10(Math.max(top, 1) / 5));
+        const step = [1, 2, 2.5, 5, 10, 20]
+          .map((m) => m * mag)
+          .find((s) => Math.ceil(top / s) <= 5);
+        const n = Math.max(Math.ceil(top / step), 1);
+        return { step, max: step * n, n };
+      };
+      // Rounded top corners only, like the reference bars.
+      const colPath = (x, y0, w, h, r = 4) => {
+        if (h <= 0) return "";
+        r = Math.min(r, h, w / 2);
+        return `M${x},${y0} V${y0 - h + r} Q${x},${y0 - h} ${x + r},${y0 - h} H${x + w - r} Q${x + w},${y0 - h} ${x + w},${y0 - h + r} V${y0} Z`;
+      };
+
+      function columns(c, image) {
+        const W = VIDEO ? 1100 : image ? 760 : 816,
+          H = VIDEO ? 500 : image ? 560 : 360,
+          l = 56,
+          b = image ? 90 : 64,
+          t = image ? 40 : 28;
+        const { step, max, n } = niceMax(
+          Math.max(...c.rows.flatMap((r) => r.values)),
+        );
+        const y = (v) => H - b - ((H - b - t) * v) / max;
+        const svg = el("svg", {
+          viewBox: `0 0 ${W} ${H}`,
+          role: "img",
+          "aria-label":
+            `${c.title}. ` +
+            c.rows
+              .map(
+                (r) =>
+                  `${r.label}: ` +
+                  c.series
+                    .map((s, j) => `${s.name} ${fmt(r.values[j])}`)
+                    .join(", "),
+              )
+              .join("; "),
+        });
+        for (let k = 0; k <= n; k++) {
+          svg.append(
+            el("line", {
+              x1: l,
+              x2: W - 20,
+              y1: y(step * k),
+              y2: y(step * k),
+              stroke: "var(--grid)",
+            }),
+          );
+          svg.append(
+            el(
+              "text",
+              {
+                x: l - 12,
+                y: y(step * k) + 5,
+                "text-anchor": "end",
+                class: "tick",
+              },
+              fmt(step * k),
+            ),
+          );
+        }
+        const groupW = (W - l - 20) / c.rows.length,
+          gap = 4,
+          barW = Math.min(56, (groupW * 0.7) / c.series.length);
+        c.rows.forEach((r, i) => {
+          const gx =
+            l +
+            i * groupW +
+            (groupW - (barW * c.series.length + gap * (c.series.length - 1))) /
+              2;
+          let prevY = Infinity;
+          c.series.forEach((s, j) => {
+            const x = gx + j * (barW + gap),
+              v = r.values[j];
+            svg.append(
+              el("path", {
+                d: colPath(x, y(0), barW, y(0) - y(v)),
+                fill: color(s),
+              }),
+            );
+            // Narrow bars get smaller labels so neighbouring values cannot touch.
+            const tight = barW + gap < (image ? 64 : 52);
+            // Two labels at nearly the same height on narrow bars: lift the later one above.
+            let ly = y(v) - 12;
+            const lift = image ? 24 : 16;
+            if (tight && j > 0 && Math.abs(ly - prevY) < lift)
+              ly = prevY - lift;
+            prevY = ly;
+            svg.append(
+              el(
+                "text",
+                {
+                  x: x + barW / 2,
+                  y: ly,
+                  "text-anchor": "middle",
+                  class: tight ? "val val-tight" : "val",
+                },
+                fmt(v),
+              ),
+            );
+          });
+          const cx = l + i * groupW + groupW / 2;
+          svg.append(
+            el(
+              "text",
+              {
+                x: cx,
+                y: H - b + (image ? 40 : 28),
+                "text-anchor": "middle",
+                class: "cat",
+              },
+              r.label,
+            ),
+          );
+          if (r.sub)
+            svg.append(
+              el(
+                "text",
+                {
+                  x: cx,
+                  y: H - b + (image ? 70 : 48),
+                  "text-anchor": "middle",
+                  class: "cat-sub",
+                },
+                r.sub,
+              ),
+            );
+        });
+        return svg;
+      }
+
+      function bars(c, image) {
+        const W = VIDEO ? 1100 : image ? 760 : 816,
+          left = image ? 200 : 150,
+          // The image and video frames have a fixed height: rows shrink to fit, like columns.
+          fit = VIDEO ? 500 : image ? 560 : Infinity,
+          row = Math.min(image ? 64 : 52, (fit - 28) / c.rows.length),
+          H = c.rows.length * row + 28;
+        const { step, max, n } = niceMax(
+          Math.max(...c.rows.map((r) => r.values[0])),
+        );
+        const total = c.rows.reduce((a, r) => a + r.values[0], 0);
+        const x = (v) => left + ((W - left - 90) * v) / max;
+        const svg = el("svg", {
+          viewBox: `0 0 ${W} ${H}`,
+          role: "img",
+          "aria-label":
+            `${c.title}. ` +
+            c.rows.map((r) => `${r.label} ${fmt(r.values[0])}`).join(", "),
+        });
+        for (let k = 0; k <= n; k++) {
+          svg.append(
+            el("line", {
+              x1: x(step * k),
+              x2: x(step * k),
+              y1: 0,
+              y2: H - 28,
+              stroke: "var(--grid)",
+            }),
+          );
+          svg.append(
+            el(
+              "text",
+              {
+                x: x(step * k),
+                y: H - 6,
+                "text-anchor": "middle",
+                class: "tick",
+              },
+              fmt(step * k),
+            ),
+          );
+        }
+        c.rows.forEach((r, i) => {
+          const yy = i * row,
+            v = r.values[0],
+            h = Math.min(image ? 30 : 24, row * 0.6);
+          svg.append(
+            el("text", { x: 0, y: yy + row / 2 + 5, class: "cat" }, r.label),
+          );
+          svg.append(
+            el("rect", {
+              x: left,
+              y: yy + (row - h) / 2,
+              width: Math.max(x(v) - left, 2),
+              height: h,
+              rx: 4,
+              fill: color(c.series[0]),
+            }),
+          );
+          const t = el(
+            "text",
+            { x: x(v) + 10, y: yy + row / 2 + 5, class: "val" },
+            fmt(v),
+          );
+          if (c.share && total)
+            t.append(
+              el(
+                "tspan",
+                { class: "val-sub", dx: 6 },
+                `${Math.round((100 * v) / total)}%`,
+              ),
+            );
+          svg.append(t);
+        });
+        return svg;
+      }
+
+      function line(c, image) {
+        const W = VIDEO ? 1100 : image ? 760 : 816,
+          H = VIDEO ? 500 : image ? 560 : 320,
+          l = 56,
+          r = VIDEO ? 190 : 130,
+          t = 16,
+          b = 40;
+        const { step, max, n } = niceMax(
+          Math.max(...c.rows.flatMap((x) => x.values)),
+        );
+        const x = (i) => l + (i * (W - l - r)) / Math.max(c.rows.length - 1, 1);
+        const y = (v) => t + (H - t - b) * (1 - v / max);
+        const svg = el("svg", {
+          viewBox: `0 0 ${W} ${H}`,
+          role: "img",
+          "aria-label":
+            `${c.title}. ` +
+            c.series
+              .map(
+                (s, j) =>
+                  `${s.name} from ${fmt(c.rows[0].values[j])} to ${fmt(c.rows.at(-1).values[j])}`,
+              )
+              .join("; "),
+        });
+        for (let k = 0; k <= n; k++) {
+          svg.append(
+            el("line", {
+              x1: l,
+              x2: W - r,
+              y1: y(step * k),
+              y2: y(step * k),
+              stroke: "var(--grid)",
+            }),
+          );
+          svg.append(
+            el(
+              "text",
+              {
+                x: l - 12,
+                y: y(step * k) + 5,
+                "text-anchor": "end",
+                class: "tick",
+              },
+              fmt(step * k),
+            ),
+          );
+        }
+        // Label every k-th period so labels never touch, counted back from the last one.
+        const tickPx = VIDEO ? 19 : image ? 18 : 12,
+          widest = Math.max(...c.rows.map((row) => String(row.label).length)),
+          gapX = (W - l - r) / Math.max(c.rows.length - 1, 1),
+          k = Math.max(1, Math.ceil((widest * tickPx * 0.6 + 16) / gapX)),
+          last = c.rows.length - 1;
+        c.rows.forEach((row, i) => {
+          if ((last - i) % k) return;
+          svg.append(
+            el(
+              "text",
+              { x: x(i), y: H - 12, "text-anchor": "middle", class: "tick" },
+              row.label,
+            ),
+          );
+        });
+        c.series.forEach((s, j) => {
+          svg.append(
+            el("polyline", {
+              points: c.rows
+                .map((row, i) => `${x(i)},${y(row.values[j])}`)
+                .join(" "),
+              fill: "none",
+              stroke: color(s),
+              "stroke-width": image ? 5 : 3.5,
+              "stroke-linejoin": "round",
+              "stroke-linecap": "round",
+            }),
+          );
+          const last = c.rows.at(-1).values[j];
+          svg.append(
+            el("circle", {
+              cx: x(c.rows.length - 1),
+              cy: y(last),
+              r: image ? 7 : 5,
+              fill: color(s),
+            }),
+          );
+          const lab = el(
+            "text",
+            { x: x(c.rows.length - 1) + 14, y: y(last) + 5, class: "val" },
+            fmt(last),
+          );
+          lab.append(el("tspan", { class: "val-sub", dx: 6 }, s.name));
+          svg.append(lab);
+        });
+        return svg;
+      }
+
+      // URL flags, comma separated: #image shows the 16:9 layout from this same file, #video the
+      // chart alone at 1920x1080 for a film, #export hides the buttons, #look-NAME (a look of
+      // the brand pack) overrides DATA.look.
+      const FLAGS = location.hash.slice(1).split(",");
+      const VIDEO = FLAGS.includes("video");
+      // The looks, tile names and default look of the brand pack, filled in by the skill.
+      const BRAND = /* BRAND-JSON: filled in from the brand pack */ {};
+      const LOOKS = BRAND.looks;
+      addEventListener("hashchange", () => location.reload());
+
+      function render() {
+        const image =
+          DATA.layout === "image" || FLAGS.includes("image") || VIDEO;
+        const look =
+          FLAGS.find((f) => f.startsWith("look-"))?.slice(5) || DATA.look;
+        const name = look in LOOKS ? look : BRAND.default;
+        const L = LOOKS[name];
+        document.documentElement.className = `${
+          VIDEO ? "image video" : image ? "image" : "page"
+        } look-${name} chart-${L.chart}`;
+        // tileOrder "first": the first tile takes tiles[0], the rest tiles[1]; "turn": in turn.
+        const tileOf = (s, i) => {
+          if (BRAND.tiles.includes(s.tint)) return s.tint;
+          return L.tileOrder === "first"
+            ? L.tiles[i === 0 ? 0 : Math.min(1, L.tiles.length - 1)]
+            : L.tiles[i % L.tiles.length];
+        };
+        document.title = DATA.title.replace(/\n/g, " ");
+        const c = DATA.chart;
+        const head = `<div class="eyebrow">${esc(DATA.eyebrow)}${DATA.mockup ? '<span class="mock">Mockup: numbers are made up</span>' : ""}</div>
+          <h1>${esc(DATA.title).replace(/\n/g, "<br>")}</h1><p class="sub">${esc(DATA.sub)}</p>`;
+        const stats = DATA.stats.length
+          ? `<div class="stats">${DATA.stats
+              .map(
+                (s, i) =>
+                  `<div class="stat ${tileOf(s, i)}"><div class="n">${esc(s.n)}${s.small ? ` <small>${esc(s.small)}</small>` : ""}</div><div class="l">${esc(s.l)}</div></div>`,
+              )
+              .join("")}</div>`
+          : "";
+        const legend =
+          c.series.length > 1 && c.type !== "line"
+            ? `<div class="legend">${c.series
+                .map(
+                  (s) =>
+                    `<span><i style="background:${color(s)}"></i>${esc(s.name)}</span>`,
+                )
+                .join("")}</div>`
+            : "";
+        const quip = DATA.quip ? `<p class="quip">${esc(DATA.quip)}</p>` : "";
+        const table = `<details><summary>Show the numbers</summary><table><tr><th></th>${c.series.map((s) => `<th>${esc(s.name)}</th>`).join("")}</tr>${c.rows
+          .map(
+            (r) =>
+              `<tr><td>${esc(r.label)}</td>${r.values.map((v) => `<td>${fmt(v)}</td>`).join("")}</tr>`,
+          )
+          .join("")}</table></details>`;
+        const notes = `<div class="notes"><p><b>Source:</b> ${esc(DATA.source)}</p>${DATA.caveat ? `<p><b>Read with care:</b> ${esc(DATA.caveat)}</p>` : ""}${
+          DATA.link
+            ? `<p><a href="${esc(DATA.link.href)}">${esc(DATA.link.text)}</a></p>`
+            : ""
+        }</div>`;
+        const actions = FLAGS.includes("export")
+          ? ""
+          : `<div class="actions" data-no-export><button type="button" data-act="copy">Copy image</button><button type="button" data-act="save">Save PNG</button></div>`;
+        const app = document.getElementById("app");
+        if (VIDEO) {
+          const mock = DATA.mockup
+            ? '<span class="mock">Mockup: numbers are made up</span>'
+            : "";
+          app.innerHTML = `${actions}<div class="vhead"><div class="chart-title">${esc(c.title)}</div>${mock}</div>${legend}<div id="plot"></div>${notes}`;
+        } else if (image) {
+          app.innerHTML = `${actions}<div>${head}${stats}${quip}</div><div class="right"><div class="chart-title">${esc(c.title)}</div>${legend}<div id="plot"></div></div>${notes}`;
+        } else {
+          app.innerHTML = `${actions}${head}<div class="card">${stats}<div class="chart-title">${esc(c.title)}</div>${legend}<div id="plot"></div>${table}</div>${quip}${notes}`;
+        }
+        document
+          .getElementById("plot")
+          .append({ columns, bars, line }[c.type](c, image));
+      }
+      // PNG of the whole frame (#app), at 2x, drawn in the browser: no library, no network.
+      // The page is copied with every computed style inlined, wrapped in an SVG with the
+      // embedded fonts, and painted on a canvas.
+      function inlineStyles(src, dst) {
+        const cs = getComputedStyle(src);
+        let s = "";
+        for (const prop of cs) s += `${prop}:${cs.getPropertyValue(prop)};`;
+        dst.setAttribute("style", s);
+        [...src.children].forEach((child, i) =>
+          inlineStyles(child, dst.children[i]),
+        );
+      }
+      function fontFaces() {
+        let css = "";
+        for (const sheet of document.styleSheets)
+          for (const rule of sheet.cssRules)
+            if (rule instanceof CSSFontFaceRule) css += rule.cssText;
+        return css;
+      }
+      async function toPng(scale = 2) {
+        await document.fonts.ready;
+        const node = document.getElementById("app");
+        const { width, height } = node.getBoundingClientRect();
+        const pad = document.documentElement.classList.contains("image")
+          ? 0
+          : 40; // breathing room around a page export
+        const w = Math.ceil(width) + pad * 2,
+          h = Math.ceil(height) + pad * 2;
+        const clone = node.cloneNode(true);
+        inlineStyles(node, clone);
+        clone.querySelectorAll("[data-no-export]").forEach((e) => e.remove());
+        clone.querySelectorAll("details").forEach((e) => e.remove());
+        clone.style.margin = "0";
+        const frame = document.createElement("div");
+        frame.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
+        frame.style.cssText = `padding:${pad}px;width:${w}px;height:${h}px;box-sizing:border-box;background:${getComputedStyle(document.body).backgroundColor}`;
+        frame.append(clone);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><style>${fontFaces()}</style><foreignObject width="100%" height="100%">${new XMLSerializer().serializeToString(frame)}</foreignObject></svg>`;
+        const img = new Image();
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = w * scale;
+        canvas.height = h * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0);
+        await new Promise((ok) => setTimeout(ok, 120)); // let embedded fonts settle, then paint again
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0);
+        return new Promise((ok, fail) =>
+          canvas.toBlob(
+            (b) => (b ? ok(b) : fail(new Error("the browser made no image"))),
+            "image/png",
+          ),
+        );
+      }
+      const fileName = () =>
+        (DATA.title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "") || "visual") + ".png";
+      function flash(btn, text) {
+        const was = btn.dataset.label || (btn.dataset.label = btn.textContent);
+        btn.textContent = text;
+        setTimeout(() => (btn.textContent = was), 2000);
+      }
+      const HELP = "Didn't work in this browser. Try Chrome.";
+      document.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-act]");
+        if (!btn) return;
+        try {
+          if (btn.dataset.act === "copy") {
+            // Pass the promise straight in: Safari only allows clipboard writes inside the click.
+            await navigator.clipboard.write([
+              new ClipboardItem({ "image/png": toPng() }),
+            ]);
+            flash(btn, "Copied");
+          } else {
+            const url = URL.createObjectURL(await toPng());
+            const a = Object.assign(document.createElement("a"), {
+              href: url,
+              download: fileName(),
+            });
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            flash(btn, "Saved");
+          }
+        } catch (err) {
+          console.error(err);
+          flash(btn, HELP);
+        }
+      });
+      window.__toPng = toPng; // for automated checks
+
+      // #pairs: list every text color, the background behind it, size and weight, for
+      // check-pairs.ts. Written into the page so headless Chrome's --dump-dom can read it.
+      function hexOf(rgb) {
+        const m = rgb.match(/[\d.]+/g);
+        if (!m || (m.length > 3 && +m[3] === 0)) return null;
+        return (
+          "#" +
+          m
+            .slice(0, 3)
+            .map((n) => (+n).toString(16).padStart(2, "0"))
+            .join("")
+            .toUpperCase()
+        );
+      }
+      function backdrop(node) {
+        for (let n = node; n && n.nodeType === 1; n = n.parentElement) {
+          const c = hexOf(getComputedStyle(n).backgroundColor);
+          if (c) return c;
+        }
+        return hexOf(getComputedStyle(document.body).backgroundColor);
+      }
+      function pairs() {
+        const out = new Map();
+        const walk = document.createTreeWalker(
+          document.getElementById("app"),
+          NodeFilter.SHOW_TEXT,
+        );
+        for (let t; (t = walk.nextNode()); ) {
+          const el = t.parentElement;
+          if (
+            !t.textContent.trim() ||
+            el.closest("details:not([open]) > :not(summary)")
+          )
+            continue;
+          const cs = getComputedStyle(el);
+          const svg = el instanceof SVGElement;
+          const text = hexOf(svg ? cs.fill : cs.color);
+          if (!text) continue;
+          const bg = backdrop(svg ? el.closest("svg").parentElement : el);
+          const px = parseFloat(cs.fontSize);
+          const weight = +cs.fontWeight;
+          const key = `${text} ${bg} ${px} ${weight}`;
+          const item = out.get(key) || { text, bg, px, weight, where: [] };
+          const cls = el.getAttribute("class") || el.tagName.toLowerCase();
+          if (!item.where.includes(cls)) item.where.push(cls);
+          out.set(key, item);
+        }
+        return [...out.values()];
+      }
+
+      render();
+      if (FLAGS.includes("pairs")) {
+        const pre = document.createElement("pre");
+        pre.id = "pairs-out";
+        pre.hidden = true;
+        pre.textContent = JSON.stringify(pairs());
+        document.body.append(pre);
+      }
+    </script>
+  </body>
+</html>

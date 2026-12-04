@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Brand visuals</title><style>
+{{fonts}}
+{{page_css}}
+body{color:var(--ink);font:400 15px/1.4 var(--font-body)}
+main{max-width:1200px;margin:0 auto;padding:40px 32px}h1{font:400 44px/1.1 var(--font-head);margin:0 0 4px}
+.sub{color:var(--body);margin:0 0 28px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{color:inherit;overflow:hidden;padding-bottom:14px}
+.card img,.card video,.ph{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--primary)}
+.ph{display:flex;align-items:center;justify-content:center;color:var(--ground);font:400 28px var(--font-head);text-decoration:none}
+.meta{display:flex;gap:8px;padding:12px 16px 0;font-size:13px;font-weight:600;color:var(--body)}
+.mock{color:var(--ink);background:var(--line);border-radius:4px;padding:0 6px}h2{font:600 17px/1.3 var(--font-body);margin:6px 16px 2px}
+p{margin:2px 16px;color:var(--body);font-size:13px}a{color:var(--link)}.links{margin-top:8px}.how{font-size:12px}.how code{font:500 12px ui-monospace,monospace;color:var(--primary)}
+</style></head><body><main><h1>Brand visuals</h1><p class="sub">{{count}} visuals in {{root}}</p>
+<div class="grid">{{cards}}</div><p class="sub" style="margin-top:32px">{{hidden}}Hide one: <code>{{cmd}} archive WORDS</code>. Find one: <code>{{cmd}} open WORDS</code>. See every brand element: <code>{{cmd}} elements</code>.</p></main></body></html>

@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Brand elements</title>
+<style>
+{{fonts}}
+{{page_css}}
+body{color:var(--body);font:400 16px/1.5 var(--font-body)}
+main{max-width:1200px;margin:0 auto;padding:56px 32px 96px}
+h1{font:400 56px/1 var(--font-head);color:var(--ink);margin:0 0 8px}h2{font:400 34px/1.1 var(--font-head);color:var(--ink);margin:56px 0 8px}
+h3{font:600 16px var(--font-body);color:var(--ink);margin:28px 0 12px}p{max-width:760px}code{font:500 12px ui-monospace,monospace;color:var(--primary)}
+.row{display:flex;flex-wrap:wrap;gap:16px}.sw{width:170px;padding:12px}
+.sw i{display:block;height:56px;border-radius:10px;border:1px solid var(--line);margin-bottom:8px}.sw b{display:block;color:var(--ink);font-weight:600}
+figure{margin:0;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+figure.on-dark{background:var(--deep)}figure img{max-width:100%;height:96px;object-fit:contain}figure img.wide{height:auto;width:360px;border-radius:8px}
+figcaption{font-size:13px;text-align:center;display:flex;flex-direction:column;gap:2px;color:var(--ink)}figure.on-dark figcaption{color:var(--white)}figure.on-dark code{color:var(--tint-base)}
+.type div{margin:6px 0;color:var(--ink)}
+</style></head><body><main>
+<h1>Brand elements</h1>
+<p>Everything the rs-brand-visuals skill draws with, from the active brand pack: {{pack}}. Ask for a visual in plain words in Claude Code ("make a branded chart of ..."), or use <code>{{cmd}}</code>.</p>
+<h2>Fonts</h2>
+<div class="type"><div style="font:400 64px/1 var(--font-head)">Headline font</div>
+<div style="font:300 28px var(--font-body)">Body font Light 300</div><div style="font:400 28px var(--font-body)">Body font Regular 400</div>
+<div style="font:500 28px var(--font-body)">Body font Medium 500</div><div style="font:600 28px var(--font-body)">Body font SemiBold 600</div>
+<div style="font:700 28px var(--font-body)">Body font Bold 700</div></div>
+<h2>Colors</h2><div class="row">{{colors}}</div>
+<h3>Tints, for fills on the ground color</h3><div class="row">{{tints}}</div>
+<h3>Chart series, in order of role</h3><div class="row">{{chart}}</div>
+<h2>Logos</h2><div class="row">{{logos}}</div>
+<h2>Backgrounds</h2><p>For title, section and end frames only.</p><div class="row">{{backgrounds}}</div>
+</main></body></html>
