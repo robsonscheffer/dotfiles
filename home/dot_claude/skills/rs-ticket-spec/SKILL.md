@@ -1,11 +1,11 @@
 ---
-name: rs-jira-spec
-description: Use when a Jira ticket needs writing, verifying, or fixing. Creating a new ticket from a rough idea, checking whether an existing ticket's claims still hold against current code, rewriting a description as a spec, or fixing markup that renders as literal text. Triggers on "create a ticket for X", "file a Jira ticket", "read the ticket and verify its claims", "is this ticket still valid", "rewrite this ticket", "the markdown isn't rendering in Jira", or an atlassian.net URL.
-argument-hint: "[TICKET-KEY | jira url | rough description] [create | verify | respec | both]"
+name: rs-ticket-spec
+description: Use when a ticket or issue needs writing, verifying, or fixing, in Jira, GitHub Issues, or a markdown ticket file. Creating one from a rough idea, checking whether an existing ticket's claims still hold against current code, rewriting a description as a spec, or fixing markup that renders as literal text. Triggers on "create a ticket for X", "file a Jira ticket", "file an issue", "read the ticket and verify its claims", "is this ticket still valid", "rewrite this ticket", "the markdown isn't rendering in Jira", or an atlassian.net or github.com/.../issues URL.
+argument-hint: "[KEY | #123 | url | path | rough description] [create | verify | respec | both]"
 allowed-tools: Read, Grep, Glob, Bash(jq:*)
 ---
 
-# Jira Spec
+# Ticket Spec
 
 ## Arguments
 
@@ -13,22 +13,22 @@ allowed-tools: Read, Grep, Glob, Bash(jq:*)
 $ARGUMENTS
 ```
 
-A ticket key or URL means `both`: verify, then respec. A rough description with no key
+A ticket reference means `both`: verify, then respec. A rough description with no reference
 means `create`. `verify` alone stops after the report, no edits.
 
-**Site details first.** If `local/site.md` exists next to this file, read it before anything
-else. It holds what this generic skill leaves out: the Jira site and `cloudId`, which MCP
-server and call form to use, known auth failures, project keys, and real examples. Without it,
-ask Robson for the `cloudId` and use the Jira MCP tools named below.
+## Setup
 
-All prose that ends up in Jira (description, comment, title) goes through `rs-voice` before
-Robson sees it, including every redraft and one-line comments. A ticket he files reads like
-something he wrote, not a template filled in.
+1. **Site details.** If `local/site.md` exists next to this file, read it first. It holds what
+   this skill leaves out: hosts and ids, the default tracker, how to call its tools, known auth
+   failures, project keys, real examples.
+2. **Pick the tracker** from the input, then read its file in `trackers/`:
+   - `PROJ-123` key or `atlassian.net` URL → `trackers/jira.md`
+   - `#123`, `owner/repo#123`, or a `github.com/.../issues/` URL → `trackers/github.md`
+   - a file path, or a repo with a `docs/plans/` folder → `trackers/markdown.md`
+   - a rough description → the default from `local/site.md`; with none, ask Robson.
 
-## Fetch (verify / respec)
-
-`getJiraIssue` with the `cloudId` and the key. Call the MCP tool directly. If a wrapper
-returns an empty ticket, suspect auth before believing it: re-authenticate and retry.
+All prose that ends up in a ticket (description, comment, title) goes through `rs-voice`
+before Robson sees it, including every redraft and one-line comments.
 
 ## Verify
 
@@ -83,29 +83,15 @@ urgency framing, no case for the trigger, no summary of rejected options.
 For `respec`, keep the AC verbatim unless verification proved one wrong. For `create`, don't
 invent AC: if "done" is unclear, ask Robson one direct question.
 
-### The rendering fix
-
-Jira Cloud stores descriptions as ADF. Legacy wiki markup (`h2.`, `{{code}}`, `[text|url]`) is
-stored as literal characters and never renders; that is what "markdown is broken in Jira"
-almost always means. Write plain Markdown (`##`, backticks, `[text](url)`); the MCP server
-converts it to ADF on write.
-
 ## Create
 
 One ticket from a rough description. Messy notes that split into several tickets: say so and
 point at `write-tickets`.
 
 1. **Gather, minimal.** What and why now. Ask only if the trigger or "done" is missing.
-2. **Discover metadata** (skip what Robson gave):
-   - Project: ask, or infer from a ticket prefix in context.
-   - Issue type via `getJiraProjectIssueTypesMetadata`: bug → Bug, new capability → Story,
-     cleanup or deferred work → Task.
-   - Component, if used: `getJiraIssueTypeMetaWithFields` lists `allowedValues`. Components
-     cannot be set on create: create, then `editJiraIssue` with
-     `{"fields": {"components": [{"id": "<id>"}]}}`.
+2. **Metadata** (project, type, labels or components): the tracker file says how to find it.
 3. **Draft in the spec shape**, voiced. Show it and refine until approved. Never create first.
-4. **Create** with `createJiraIssue` and `issueTypeName` (not `issueType`), then the component
-   edit. Report the key and a link.
+4. **Create** with the tracker's call. Report the key or number and a link.
 
 ## Comment
 
@@ -119,25 +105,21 @@ Good (changes the pickup): "Clean pickup now. No coordination needed, the host h
 live two months. Delete the bridge line and its comment, fix the test."
 ```
 
-If the draft restates the description, it is a changelog. The Jira MCP has no edit or delete
-for comments: a correction is a second comment. Draft, confirm, then post.
+If the draft restates the description, it is a changelog. Some trackers cannot edit or delete
+a comment (the tracker file says): draft, confirm, then post.
 
-## Every Jira write prompts, on purpose
+## Every write prompts, on purpose
 
-Show the description, comment, or draft before writing. Jira calls stay out of
+Show the description, comment, or draft before writing. Tracker calls stay out of
 `allowed-tools`: a wildcard Bash prefix is matched before shell expansion, so a `$(...)` in
 any argument could smuggle in a write that runs unprompted. Don't allowlist individual tool
 names either. `Write` and `Agent` stay out too, since a dispatched agent gets its own Bash.
 
-`editJiraIssue` and `createJiraIssue` take `fields` as a JSON string. Write the JSON with the
-Write tool and minify with `jq -c` before passing it. `addCommentToJiraIssue` takes a flat
-`commentBody`, not `comment` or `body`.
-
 ## Examples
 
 ```
-/rs-jira-spec PROJ-123                          → verify, then propose a respec
-/rs-jira-spec PROJ-123 verify                   → verification report only, no edits
-/rs-jira-spec the auth check should live in the router  → drafts a new ticket
-/rs-jira-spec <jira url> both                   → same as the default for a key
+/rs-ticket-spec PROJ-123                    → Jira: verify, then propose a respec
+/rs-ticket-spec acme/app#42 verify          → GitHub: verification report only
+/rs-ticket-spec docs/plans/active/X-1/ticket.md  → markdown: verify and respec the file
+/rs-ticket-spec the auth check should live in the router  → drafts a new ticket
 ```
