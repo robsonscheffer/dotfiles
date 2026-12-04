@@ -112,8 +112,9 @@ export function parsePr(
   return m ? { pr: m[2], repo: m[1] } : { pr, repo };
 }
 
-function gh(args: string[]): { ok: boolean; out: string } {
+function gh(args: string[], cwd?: string): { ok: boolean; out: string } {
   const p = Bun.spawnSync(["gh", ...args], {
+    cwd,
     stdout: "pipe",
     stderr: "inherit",
   });
@@ -183,7 +184,9 @@ function attach(dirArg: string, prArg: string, flags: string[]): void {
   for (const s of shots) {
     if (statSync(join(dir, s.file)).size > MAX_BYTES)
       throw new CliError(65, `${s.file} is over 10MB; shrink it first`);
-    args.push("--attach", `${join(dir, s.file)}#${altFor(s)}`);
+    // gh rewrites a body ref only when it matches the --attach path as written,
+    // so attach `./file` and run gh from the image directory.
+    args.push("--attach", `./${s.file}#${altFor(s)}`);
   }
 
   const view = gh([
@@ -214,7 +217,8 @@ function attach(dirArg: string, prArg: string, flags: string[]): void {
     const bodyFile = join(tmp, "body.md");
     writeFileSync(bodyFile, body);
     if (
-      !gh(["pr", "edit", pr, "-R", repo, "--body-file", bodyFile, ...args]).ok
+      !gh(["pr", "edit", pr, "-R", repo, "--body-file", bodyFile, ...args], dir)
+        .ok
     )
       throw new CliError(
         1,
@@ -241,7 +245,10 @@ function attach(dirArg: string, prArg: string, flags: string[]): void {
     `pr-images: ${hosted} hosted image(s) in ${repo}#${pr}; ${left} of ${shots.length} local refs left`,
   );
   if (left > 0 || hosted < shots.length)
-    throw new CliError(1, "upload did not land; check gh auth status");
+    throw new CliError(
+      1,
+      "a local ./ ref was not rewritten; the body was edited, re-run after fixing",
+    );
 }
 
 const USAGE =
