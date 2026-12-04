@@ -8,6 +8,7 @@ import {
   parsePr,
   renderSection,
   pngSize,
+  sizeTableImages,
   spliceBody,
   type Size,
 } from "../scripts/pr-images";
@@ -145,9 +146,51 @@ describe("spliceBody", () => {
       `Intro.\n\n### Screenshot(s):\n\n${section}\n\n## Testing`,
     );
   });
+  test("re-running replaces sized <img> rows", () => {
+    const old =
+      '### Screenshot(s):\n\n**menu**\n\n| Before | After |\n| - | - |\n| <img src="https://github.com/user-attachments/assets/a" alt="menu" width="300"> |  |\n\n## Testing';
+    expect(spliceBody(old, section)).toBe(
+      `### Screenshot(s):\n\n${section}\n\n## Testing`,
+    );
+  });
   test("re-running gives the same body", () => {
     const once = spliceBody("Intro.", section);
     expect(spliceBody(once, section)).toBe(once);
+  });
+});
+
+describe("sizeTableImages", () => {
+  const u = "https://github.com/user-attachments/assets/abc";
+  test("sizes hosted table images in the section only", () => {
+    const body = [
+      "| other | table |",
+      `| ![x](${u}1) | ![y](${u}2) |`,
+      "### Screenshot(s):",
+      "",
+      "**home**",
+      "",
+      `![home](${u}3)`,
+      "",
+      "**menu**",
+      "",
+      "| Before | After |",
+      "| - | - |",
+      `| ![menu](${u}4) |  |`,
+      "",
+      "## Testing",
+      `| ![z](${u}5) |`,
+    ].join("\n");
+    const out = sizeTableImages(body).split("\n");
+    expect(out[1]).toBe(`| ![x](${u}1) | ![y](${u}2) |`);
+    expect(out[6]).toBe(`![home](${u}3)`);
+    expect(out[12]).toBe(`| <img src="${u}4" alt="menu" width="300"> |  |`);
+    expect(out[15]).toBe(`| ![z](${u}5) |`);
+  });
+  test("leaves local refs alone and is idempotent", () => {
+    const body = "### Screenshot(s):\n\n| ![a](./01_before_a.png) |";
+    expect(sizeTableImages(body)).toBe(body);
+    const sized = sizeTableImages(`### Screenshot(s):\n\n| ![a](${u}) |`);
+    expect(sizeTableImages(sized)).toBe(sized);
   });
 });
 

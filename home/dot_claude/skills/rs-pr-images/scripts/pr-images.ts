@@ -21,6 +21,9 @@ import { join, resolve } from "node:path";
 
 const NAME = /^(\d+)_(before|after|only)_([A-Za-z0-9._-]+)\.png$/;
 const HEADING = /^### screenshot(\(s\)|s)?:/i;
+// Lines that belong to a screenshot section: blank, image, table, _italic_ or **bold** label.
+const SECTION_LINE =
+  /^\s*$|^\s*(!\[|<img |\|)|^\s*_[^_].*_\s*$|^\s*\*\*[^*].*\*\*\s*$/;
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_FILES = 50;
 
@@ -127,18 +130,37 @@ export function spliceBody(body: string, section: string): string {
       done = skip = true;
       continue;
     }
-    if (
-      skip &&
-      /^\s*$|^\s*(!\[|<img |\|)|^\s*_[^_].*_\s*$|^\s*\*\*[^*].*\*\*\s*$/.test(
-        line,
-      )
-    )
-      continue;
+    if (skip && SECTION_LINE.test(line)) continue;
     skip = false;
     out.push(line);
   }
   if (!done) out.push("", "### Screenshot(s):", "", section);
   return out.join("\n").trimEnd();
+}
+
+// Side-by-side cells fill half the body width, so a phone shot becomes ~900px tall. Markdown
+// cannot size an image and gh rewrites only markdown refs, so after upload the hosted table
+// images in the screenshot section become <img width>. Stacked (wide) images keep full width.
+export const NARROW_WIDTH = 300;
+
+export function sizeTableImages(body: string, width = NARROW_WIDTH): string {
+  let inSection = false;
+  return body
+    .split("\n")
+    .map((line) => {
+      if (HEADING.test(line)) {
+        inSection = true;
+        return line;
+      }
+      if (inSection && !SECTION_LINE.test(line)) inSection = false;
+      if (!inSection || !/^\s*\|/.test(line)) return line;
+      return line.replace(
+        /!\[([^\]]*)\]\((https:\/\/github\.com\/user-attachments\/[^)\s]+)\)/g,
+        (_, alt: string, url: string) =>
+          `<img src="${url}" alt="${alt.replaceAll('"', "&quot;")}" width="${width}">`,
+      );
+    })
+    .join("\n");
 }
 
 export function parsePr(
@@ -288,6 +310,26 @@ function attach(dirArg: string, prArg: string, flags: string[]): void {
       1,
       "a local ./ ref was not rewritten; the body was edited, re-run after fixing",
     );
+
+  // Second edit, no upload: cap side-by-side images. If it fails, the markdown images still work.
+  const current = after.replace(/\n$/, "");
+  const sized = sizeTableImages(current);
+  if (sized === current) return;
+  const tmp2 = mkdtempSync(join(tmpdir(), "pr-images-"));
+  try {
+    const f = join(tmp2, "body.md");
+    writeFileSync(f, sized);
+    if (gh(["pr", "edit", pr, "-R", repo, "--body-file", f]).ok)
+      console.log(
+        `pr-images: side-by-side images set to width ${NARROW_WIDTH}`,
+      );
+    else
+      console.error(
+        "pr-images: width edit failed; images show at column width",
+      );
+  } finally {
+    rmSync(tmp2, { recursive: true, force: true });
+  }
 }
 
 const USAGE =

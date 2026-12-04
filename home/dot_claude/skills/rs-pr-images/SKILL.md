@@ -41,7 +41,7 @@ Find the PR (number, URL, or the current branch's PR) and the images (a director
 ## Format
 
 - One block per surface (page, viewport, email, PDF page), in `NN` order, under a bold label made from the slug. Name the slug after the surface.
-- Narrow shots (phone, panel) go side by side. A surface whose shot is wide (width/height 1.3 or more, e.g. desktop) stacks Before over After at full width, so text stays readable.
+- Narrow shots (phone, panel) go side by side. A surface whose shot is wide (width/height 1.3 or more, e.g. desktop) stacks Before over After at full width, so text stays readable. After upload a second edit (no upload) sets side-by-side images to `<img width="300">`, so a phone pair is about 650px tall; if it fails, the markdown images still show at column width.
 - No visual change: the section says `_no UX/UI change_`.
 - Capture at 2x device scale with a 1280x800 viewport, so reviewers can zoom.
 - Limits: 10MB per file, 50 files per command.
