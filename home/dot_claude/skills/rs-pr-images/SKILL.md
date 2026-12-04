@@ -35,7 +35,7 @@ Find the PR (number, URL, or the current branch's PR) and the images (a director
    - `... pr-images.ts attach <dir> <pr or url> [--repo owner/name] --dry-run`, show Robson, then run it without `--dry-run`.
    - It replaces an existing `### Screenshot(s):` section, keeps the rest of the body, and exits 1 if any local `./file` ref is left after upload.
 2. **One image or video in a comment:** `gh pr comment <pr> --attach './x.png#caption'`. Add `-R owner/name` outside the repo.
-3. **One image at a set spot in the body:** put `![alt](./x.png)` where it goes in a body file, then `gh pr edit <pr> --body-file <file> --attach ./x.png`. gh rewrites only markdown refs, not `<img>` tags.
+3. **One image at a set spot in the body:** put `![alt](./x.png)` where it goes in a body file, then run `gh pr edit <pr> --body-file <file> --attach ./x.png` from the image folder. gh rewrites a ref only when it matches the `--attach` path exactly as written, and only markdown refs, not `<img>` tags.
 4. **New PR:** `gh pr create ... --attach` works the same way.
 
 ## Format
