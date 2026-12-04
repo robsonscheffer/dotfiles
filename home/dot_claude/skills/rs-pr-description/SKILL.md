@@ -73,6 +73,7 @@ changing the four functions below it, so this stays a swap instead of a data-pat
 **6. Testing: tests are assumed.** What changed about the test surface and why, what covers the new
 behaviour, then the gap and where it got covered instead. Never an inventory, never "all specs pass".
 Tick a checklist box only from session evidence; leave screenshots you cannot produce as an empty row.
+To put screenshots you do have into the body, use `rs-pr-images` after the text is final; it owns the `### Screenshot(s):` section.
 
 **7. Built for a human scan, with a hard word cap.** A reviewer reads the first line of each section
 and skims the rest. So each section opens with its point, paragraphs stay at three lines or fewer, and
