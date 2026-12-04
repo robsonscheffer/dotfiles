@@ -1,5 +1,10 @@
 .claude/skills/**/node_modules/**
 
+# Per-skill site details (company names, hosts, ids): hand-managed on each machine,
+# never published. A generic skill reads local/ when it exists.
+.claude/skills/*/local
+.claude/skills/*/local/**
+
 # Claude Code user settings: carries work-internal plugin and marketplace
 # refs plus machine-local env. Hand-managed; never published to this repo.
 .claude/settings.json
