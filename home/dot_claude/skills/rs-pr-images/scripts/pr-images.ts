@@ -5,11 +5,12 @@
 //   bun pr-images.ts table  <dir>
 //   bun pr-images.ts attach <dir> <pr|url> [--repo owner/name] [--dry-run]
 //
-// PNGs in <dir> are named NN_<before|after|only>_<slug>.png. A before and an after with the
-// same NN and slug make one table row. _only_ files (new UI, no before) render as a flat list.
+// PNGs in <dir> are named NN_<before|after|only>_<slug>.png. Files with the same NN and slug
+// are one surface: a bold label, then before/after side by side, or stacked when wide.
 import {
   existsSync,
   mkdtempSync,
+  readFileSync,
   readdirSync,
   rmSync,
   statSync,
@@ -20,6 +21,9 @@ import { join, resolve } from "node:path";
 
 const NAME = /^(\d+)_(before|after|only)_([A-Za-z0-9._-]+)\.png$/;
 const HEADING = /^### screenshot(\(s\)|s)?:/i;
+// Lines that belong to a screenshot section: blank, image, table, _italic_ or **bold** label.
+const SECTION_LINE =
+  /^\s*$|^\s*(!\[|<img |\|)|^\s*_[^_].*_\s*$|^\s*\*\*[^*].*\*\*\s*$/;
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_FILES = 50;
 
@@ -47,7 +51,29 @@ export function parseName(file: string): Shot | null {
 export const altFor = (s: Shot) => s.slug.replaceAll("_", " ");
 const img = (s: Shot) => `![${altFor(s)}](./${s.file})`;
 
-export function renderSection(files: string[]): {
+export type Size = { width: number; height: number };
+
+// Width and height from the PNG IHDR chunk; undefined when the file is not a readable PNG.
+export function pngSize(path: string): Size | undefined {
+  try {
+    const b = readFileSync(path).subarray(0, 24);
+    if (b.length < 24 || b.toString("latin1", 12, 16) !== "IHDR")
+      return undefined;
+    return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+  } catch {
+    return undefined;
+  }
+}
+
+// A desktop-shaped shot is unreadable at half the body width, so it stacks.
+export const WIDE_RATIO = 1.3;
+const isWide = (size?: Size) =>
+  !!size && size.width / size.height >= WIDE_RATIO;
+
+export function renderSection(
+  files: string[],
+  sizeOf: (file: string) => Size | undefined = () => undefined,
+): {
   section: string;
   shots: Shot[];
   ignored: string[];
@@ -62,25 +88,34 @@ export function renderSection(files: string[]): {
   if (shots.length === 0)
     return { section: "_no UX/UI change_", shots, ignored };
 
-  const lines: string[] = [];
-  for (const s of shots.filter((s) => s.kind === "only"))
-    lines.push(img(s), "");
-  const rows = new Map<string, { before?: Shot; after?: Shot }>();
+  // One block per surface, in NN order: a bold label, then the images.
+  const rows = new Map<string, { before?: Shot; after?: Shot; only?: Shot }>();
   for (const s of shots) {
-    if (s.kind === "only") continue;
     const key = `${s.nn}_${s.slug}`;
     rows.set(key, { ...rows.get(key), [s.kind]: s });
   }
-  if (rows.size > 0) {
-    lines.push("| Before | After |", "| - | - |");
-    for (const key of [...rows.keys()].sort()) {
-      const r = rows.get(key)!;
-      lines.push(
-        `| ${r.before ? img(r.before) : ""} | ${r.after ? img(r.after) : ""} |`,
-      );
+  const blocks: string[] = [];
+  for (const key of [...rows.keys()].sort()) {
+    const r = rows.get(key)!;
+    const label = altFor((r.only ?? r.before ?? r.after)!);
+    const lines = [`**${label}**`, ""];
+    if (r.only) lines.push(img(r.only));
+    if (r.before || r.after) {
+      const wide = [r.before, r.after].some((s) => s && isWide(sizeOf(s.file)));
+      if (wide) {
+        if (r.before) lines.push("_Before_", "", img(r.before), "");
+        if (r.after) lines.push("_After_", "", img(r.after), "");
+      } else {
+        lines.push(
+          "| Before | After |",
+          "| - | - |",
+          `| ${r.before ? img(r.before) : ""} | ${r.after ? img(r.after) : ""} |`,
+        );
+      }
     }
+    blocks.push(lines.join("\n").trimEnd());
   }
-  return { section: lines.join("\n").trimEnd(), shots, ignored };
+  return { section: blocks.join("\n\n"), shots, ignored };
 }
 
 // Replace the first screenshot section's blank/image/table/placeholder lines with `section`;
@@ -95,13 +130,37 @@ export function spliceBody(body: string, section: string): string {
       done = skip = true;
       continue;
     }
-    if (skip && /^\s*$|^\s*(!\[|<img |\|)|^\s*_[^_].*_\s*$/.test(line))
-      continue;
+    if (skip && SECTION_LINE.test(line)) continue;
     skip = false;
     out.push(line);
   }
   if (!done) out.push("", "### Screenshot(s):", "", section);
   return out.join("\n").trimEnd();
+}
+
+// Side-by-side cells fill half the body width, so a phone shot becomes ~900px tall. Markdown
+// cannot size an image and gh rewrites only markdown refs, so after upload the hosted table
+// images in the screenshot section become <img width>. Stacked (wide) images keep full width.
+export const NARROW_WIDTH = 300;
+
+export function sizeTableImages(body: string, width = NARROW_WIDTH): string {
+  let inSection = false;
+  return body
+    .split("\n")
+    .map((line) => {
+      if (HEADING.test(line)) {
+        inSection = true;
+        return line;
+      }
+      if (inSection && !SECTION_LINE.test(line)) inSection = false;
+      if (!inSection || !/^\s*\|/.test(line)) return line;
+      return line.replace(
+        /!\[([^\]]*)\]\((https:\/\/github\.com\/user-attachments\/[^)\s]+)\)/g,
+        (_, alt: string, url: string) =>
+          `<img src="${url}" alt="${alt.replaceAll('"', "&quot;")}" width="${width}">`,
+      );
+    })
+    .join("\n");
 }
 
 export function parsePr(
@@ -128,7 +187,9 @@ function listPngs(dir: string): string[] {
 }
 
 function table(dir: string): string {
-  const { section, ignored } = renderSection(listPngs(dir));
+  const { section, ignored } = renderSection(listPngs(dir), (f) =>
+    pngSize(join(dir, f)),
+  );
   for (const f of ignored)
     console.error(
       `pr-images: ignored ${f} (PNG only, named NN_<before|after|only>_<slug>.png, no spaces)`,
@@ -249,6 +310,26 @@ function attach(dirArg: string, prArg: string, flags: string[]): void {
       1,
       "a local ./ ref was not rewritten; the body was edited, re-run after fixing",
     );
+
+  // Second edit, no upload: cap side-by-side images. If it fails, the markdown images still work.
+  const current = after.replace(/\n$/, "");
+  const sized = sizeTableImages(current);
+  if (sized === current) return;
+  const tmp2 = mkdtempSync(join(tmpdir(), "pr-images-"));
+  try {
+    const f = join(tmp2, "body.md");
+    writeFileSync(f, sized);
+    if (gh(["pr", "edit", pr, "-R", repo, "--body-file", f]).ok)
+      console.log(
+        `pr-images: side-by-side images set to width ${NARROW_WIDTH}`,
+      );
+    else
+      console.error(
+        "pr-images: width edit failed; images show at column width",
+      );
+  } finally {
+    rmSync(tmp2, { recursive: true, force: true });
+  }
 }
 
 const USAGE =
