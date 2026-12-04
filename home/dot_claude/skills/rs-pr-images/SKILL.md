@@ -30,7 +30,7 @@ Find the PR (number, URL, or the current branch's PR) and the images (a director
 ## Pick a path
 
 1. **Before/after set, or a section in the body** (the usual case):
-   - PNG only. Name files `NN_<before|after|only>_<slug>.png` (no spaces) in one directory. Same `NN` and `slug` pair into one row. `_only_` is new UI with no before. Rename or copy files into this shape; do not change the script to fit odd names.
+   - PNG only. Name files `NN_<before|after|only>_<slug>.png` (no spaces) in one directory. Same `NN` and `slug` are one surface. `_only_` is new UI with no before. Rename or copy files into this shape; do not change the script to fit odd names.
    - `bun ~/.claude/skills/rs-pr-images/scripts/pr-images.ts table <dir>` to preview the section.
    - `... pr-images.ts attach <dir> <pr or url> [--repo owner/name] --dry-run`, show Robson, then run it without `--dry-run`.
    - It replaces an existing `### Screenshot(s):` section, keeps the rest of the body, and exits 1 if any local `./file` ref is left after upload.
@@ -40,7 +40,8 @@ Find the PR (number, URL, or the current branch's PR) and the images (a director
 
 ## Format
 
-- One row per surface (page, viewport, email, PDF page). Alt text is the slug, so name the slug after the surface.
+- One block per surface (page, viewport, email, PDF page), in `NN` order, under a bold label made from the slug. Name the slug after the surface.
+- Narrow shots (phone, panel) go side by side. A surface whose shot is wide (width/height 1.3 or more, e.g. desktop) stacks Before over After at full width, so text stays readable.
 - No visual change: the section says `_no UX/UI change_`.
 - Capture at 2x device scale with a 1280x800 viewport, so reviewers can zoom.
 - Limits: 10MB per file, 50 files per command.
