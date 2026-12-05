@@ -1,0 +1,13 @@
+/* Shared by the gallery, looks and elements pages. Each page adds its own rules after these. */
+body {
+  margin: 0;
+  background: var(--ground);
+}
+.panel {
+  background: var(--white);
+  border: 2px solid var(--tint-neutral);
+  border-radius: 26px;
+}
+.panel.small {
+  border-radius: 16px;
+}

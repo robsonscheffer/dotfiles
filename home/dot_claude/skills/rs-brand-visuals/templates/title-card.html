@@ -1,0 +1,139 @@
+<!--
+  HyperFrames sub-composition: title card.
+  `bun ~/.claude/skills/rs-brand-visuals/scripts/stage-assets.ts FILM_DIR` copies this into
+  FILM_DIR/compositions/title.html, with the brand pack's tokens, fonts, logos and backgrounds in
+  FILM_DIR/assets/. Mount it from index.html: see references/video.md. Ids are fixed; rename them
+  to use it twice.
+  Pick one ground class on #title-bg: paper, accent, primary, deep (default), gradient, or the name
+  of a file in the pack's backgrounds/ (written to assets/backgrounds.css). The wallpaper zooms in
+  slowly (#title-wall). On paper use wordmark-dark.svg; on every other ground use wordmark-light.svg.
+-->
+<template>
+  <style>
+    /* The brand pack's variables, fonts and background files. `stage-assets.ts` writes these three
+       files into the project's assets/ folder. */
+    @import url("assets/tokens.css");
+    @import url("assets/fonts.css");
+    @import url("assets/backgrounds.css");
+    #title-root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #title-bg {
+      position: absolute;
+      inset: 0;
+      color: var(--white);
+    }
+    #title-wall {
+      position: absolute;
+      inset: 0;
+      background: var(--deep) center / cover no-repeat;
+      transform-origin: 960px 540px;
+    }
+    #title-bg.paper {
+      color: var(--ink);
+    }
+    #title-bg.paper #title-wall {
+      background-color: var(--ground);
+    }
+    #title-bg.accent #title-wall {
+      background-color: var(--accent);
+    }
+    #title-bg.primary #title-wall {
+      background-color: var(--primary);
+    }
+    #title-bg.deep #title-wall {
+      background-color: var(--deep);
+    }
+    #title-bg.gradient #title-wall {
+      background-image: linear-gradient(135deg, var(--deep), var(--primary));
+    }
+    /* Positions on a 1920x1080 frame: 67px margins, headline bottom left, lead-in top right. */
+    #title-mark {
+      position: absolute;
+      left: 67px;
+      top: 53px;
+      width: 237px;
+    }
+    #title-mark img {
+      width: 100%;
+      display: block;
+    }
+    #title-head {
+      position: absolute;
+      left: 65px;
+      bottom: 60px;
+      width: 1789px;
+      margin: 0;
+      font-family: var(--font-head);
+      font-weight: 400;
+      font-size: 176px;
+      line-height: 0.85;
+      letter-spacing: 0;
+    }
+    #title-head span {
+      display: inline-block;
+    }
+    #title-sub {
+      position: absolute;
+      left: 960px;
+      top: 67px;
+      width: 895px;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 32px;
+      line-height: 1.1;
+      /* Right-aligned to the frame margin. */
+      text-align: right;
+    }
+  </style>
+  <div
+    id="title-root"
+    data-composition-id="title"
+    data-width="1920"
+    data-height="1080"
+  >
+    <div id="title-bg" class="deep">
+      <div id="title-wall"></div>
+      <div id="title-mark" class="clip" data-start="0" data-duration="4.6">
+        <img src="assets/logos/wordmark-light.svg" alt="" />
+      </div>
+      <h1 id="title-head" class="clip" data-start="0" data-duration="4.6">
+        <span>One</span> <span>line</span> <span>that</span> <span>names</span>
+        <span>the</span> <span>change.</span>
+      </h1>
+      <div id="title-sub" class="clip" data-start="0" data-duration="4.6">
+        <div class="in">Team name</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Wordmark and background are on screen at frame 0: that frame is the thumbnail.
+    tl.fromTo(
+      "#title-wall",
+      { scale: 1 },
+      { scale: 1.06, duration: 4.6, ease: "none" },
+      0,
+    );
+    tl.fromTo(
+      "#title-head span",
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: "power3.out" },
+      0.1,
+    );
+    tl.fromTo(
+      "#title-sub .in",
+      { opacity: 0 },
+      { opacity: 1, duration: 0.4, ease: "power2.out" },
+      1.0,
+    );
+    tl.to(
+      ["#title-mark img", "#title-head span", "#title-sub .in"],
+      { opacity: 0, duration: 0.3, ease: "power2.in" },
+      4.3,
+    );
+    window.__timelines["title"] = tl;
+  </script>
+</template>
