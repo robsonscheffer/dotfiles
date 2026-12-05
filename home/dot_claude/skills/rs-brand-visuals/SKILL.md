@@ -27,6 +27,18 @@ allowed-tools:
   - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/visuals.ts page *)
   - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/check-data.ts *)
   - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/stage-assets.ts *)
+  - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/visuals.ts new *)
+  - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/visuals.ts update *)
+  - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/visuals.ts index)
+  - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/visuals.ts preview *)
+  - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/check-pairs.ts)
+  - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/check-pairs.ts *)
+  - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/check-palette.ts *)
+  - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/tokens-css.ts)
+  - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/tokens-css.ts *)
+  - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/font-face.ts *)
+  - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/import-pptx.ts *)
+  - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/snapshot.ts *)
   - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/elements.ts)
 ---
 
