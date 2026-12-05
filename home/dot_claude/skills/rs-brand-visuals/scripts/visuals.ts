@@ -13,8 +13,8 @@
  *   bun visuals.ts open [ID | WORDS...] [--gallery]        open the output folder, one visual, or the gallery
  *   bun visuals.ts preview ID|WORDS [--stop]              open a video's HyperFrames project in the studio
  *   bun visuals.ts settings                               saved choices, and "setup: needed" before the first run
- *   bun visuals.ts setup --look L --review R --ready C,C  save the setup answers (references/setup.md)
- *   bun visuals.ts set look|review|ready|story|output VALUE
+ *   bun visuals.ts setup --look L --review R --ready C,C --video on|off  save the setup answers (references/setup.md)
+ *   bun visuals.ts set look|review|ready|story|video|output VALUE
  *   bun visuals.ts learn "ONE LINE" | --forget N           remember a lesson for next time, or drop one
  *   bun visuals.ts looks                                  build and open the page that shows the looks
  *   bun visuals.ts brand                                  print the active brand pack and why it was chosen
@@ -67,7 +67,7 @@ const OPTIONS = {
   init: { "output-dir": text },
   settings: {},
   learn: { forget: text },
-  setup: { look: text, review: text, ready: text, story: text },
+  setup: { look: text, review: text, ready: text, story: text, video: text },
   set: {},
   looks: {},
   brand: {},
@@ -128,7 +128,8 @@ async function main(argv: string[]) {
     case "settings": {
       const { settings, setupDone } = readSettings();
       console.log(`setup: ${setupDone ? "done" : "needed"}`);
-      for (const line of missing()) console.log(line);
+      for (const line of missing(undefined, { video: settings.video === "on" }))
+        console.log(line);
       console.log(describe(settings, tokens()));
       console.log(`\n${listLearnings()}`);
       return;
@@ -145,16 +146,24 @@ async function main(argv: string[]) {
         review: flags.review as string | undefined,
         ready: flags.ready as string | undefined,
         story: flags.story as string | undefined,
+        video: flags.video as string | undefined,
       });
-      console.log(`Saved.\n${describe(readSettings().settings, tokens())}`);
+      const { settings } = readSettings();
+      console.log(`Saved.\n${describe(settings, tokens())}`);
+      for (const line of missing(undefined, { video: settings.video === "on" }))
+        console.log(line);
       return;
     }
     case "set": {
       const [key, ...value] = rest;
       if (!key || !value.length)
-        throw new Error("usage: set look|review|ready|story|output VALUE");
+        throw new Error("usage: set look|review|ready|story|video|output VALUE");
       setSetting(key, value.join(" "));
-      console.log(describe(readSettings().settings, tokens()));
+      const { settings } = readSettings();
+      console.log(describe(settings, tokens()));
+      if (key === "video")
+        for (const line of missing(undefined, { video: settings.video === "on" }))
+          console.log(line);
       return;
     }
     case "looks": {
@@ -181,6 +190,8 @@ async function main(argv: string[]) {
     }
     case "new": {
       const [kind, ...title] = rest;
+      if (kind === "video" && readSettings().settings.video !== "on")
+        throw new Error(`videos are off; turn them on with ${CMD} set video on`);
       const v = create(root, kind, title.join(" "), {
         source: flags.source as string,
         mockup: !!flags.mockup,
@@ -239,6 +250,8 @@ async function main(argv: string[]) {
       return openPath(join(root, pick(root, rest).id));
     }
     case "preview": {
+      if (readSettings().settings.video !== "on")
+        throw new Error(`videos are off; turn them on with ${CMD} set video on`);
       const v = pick(root, rest, "video");
       const film = join(root, v.id, "film");
       if (!existsSync(join(film, "hyperframes.json")))

@@ -1,6 +1,6 @@
 # First-run setup and saved choices
 
-Setup asks three questions once, and saves the answers in `~/.config/rs-brand-visuals/config.json`.
+Setup asks four questions once, and saves the answers in `~/.config/rs-brand-visuals/config.json`.
 After that, every visual uses them without asking.
 
 ## When to run it
@@ -17,11 +17,24 @@ Before making the first visual, run `bun SKILL_DIR/scripts/visuals.ts settings`.
 
 1. Run `bun SKILL_DIR/scripts/visuals.ts looks`. It opens a page with the looks of the active
    brand pack, each with a sample visual and the title and end cards. Tell the user it is open.
-2. Ask the three questions in a single call to the harness's question tool, with the wording
+2. Ask the four questions in a single call to the harness's question tool, with the wording
    below. Do not draw the looks in the preview box: the page does the showing.
-3. Save: `bun SKILL_DIR/scripts/visuals.ts setup --look LOOK --review REVIEW --ready A,B`
+3. Save: `bun SKILL_DIR/scripts/visuals.ts setup --look LOOK --review REVIEW --ready A,B --video on|off`
    (`--ready none` if they picked nothing).
-4. Reply with what it printed, then go on with the visual they asked for.
+4. If they turned videos on, it prints a `missing:` line for each video tool this machine lacks.
+   Do the video setup below for each one, then go on.
+5. Reply with what it printed, then go on with the visual they asked for.
+
+## Video setup
+
+Only when videos are on. Videos need the `hyperframes` skill, Node.js 22 or later and ffmpeg.
+
+- **hyperframes skill missing:** ask the user before installing it, with its source
+  (<https://github.com/heygen-com/hyperframes>). With their yes, install it the way this machine
+  installs skills. With a no, run `set video off` and say videos stay off.
+- **Node or ffmpeg missing:** tell the user the fix from the `missing:` line. Do not install system
+  tools yourself.
+- Run `settings` again: no video `missing:` line means videos are ready.
 
 ## The questions
 
@@ -38,6 +51,15 @@ bundled pack has four. The recommended one is `looks.default`.
 | Deep               | Dark ground, light type. For leadership updates.     | `deep` |
 | Bold               | A solid lead tile and accent cards. For launches.    | `bold` |
 | Soft               | A tint for each tile. For test results.              | `soft` |
+
+**Videos** (header "Videos", one answer):
+
+> Do you want to make videos too? They need the HyperFrames skill, Node.js and ffmpeg.
+
+| Option                    | Description                                                                 | Value |
+| ------------------------- | --------------------------------------------------------------------------- | ----- |
+| Not now (Recommended)     | Charts, cards and diagrams only. You can turn videos on later.              | `off` |
+| Yes, set up videos        | Checks for HyperFrames and asks before installing what is missing.          | `on`  |
 
 **Review** (header "Video review", one answer):
 
@@ -80,6 +102,7 @@ Setup does not ask how videos are told: with no saved choice, the skill asks for
 | `review` | `preview`, `render`                                                                         |
 | `ready`  | any of `copy`, `browser`, `folder`, comma separated, or `none` (the old name `chart` works) |
 | `story`  | `ask`, `walk-through`, `one-number`, `big-words`, `evidence`                                |
+| `video`  | `on`, `off`. Turning it on prints what videos still need; then do the video setup above     |
 | `output` | a folder for saved visuals, for example `~/visuals`                                   |
 
 ## Learnings

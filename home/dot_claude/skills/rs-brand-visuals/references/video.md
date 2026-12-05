@@ -6,7 +6,9 @@ the render contract, the scene format and the check codes. Read it first.
 
 ## Setup
 
-- Install the `hyperframes` skill once (source: <https://github.com/heygen-com/hyperframes>).
+- Videos must be on (`settings` shows `Videos: on`). Turning them on runs the video setup in
+  [setup.md](setup.md), which installs the `hyperframes` skill
+  (source: <https://github.com/heygen-com/hyperframes>) after the user agrees.
 - Node 22+ and ffmpeg on the PATH.
 - The CLI runs through npx: `npx hyperframes --version`. Pin the version in the project's
   `package.json` so a later run renders the same film.

@@ -1,13 +1,28 @@
-/** The tools the skill calls, and which are missing on this machine. `settings` prints the gaps. */
+/**
+ * The tools the skill calls, and which are missing on this machine. `settings` prints the gaps.
+ * Tools only videos use are checked only when videos are on, so charts and cards never need them.
+ */
 import { CANDIDATES } from "../snapshot.ts";
 import { existsSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 
 export type Need = {
   tool: string;
   for: string;
   install: string;
   found: () => boolean;
+  /** Needed for videos only. */
+  video?: boolean;
 };
+
+const home = () => process.env.HOME || homedir();
+
+/** The hyperframes skill, where Claude Code or the shared agents folder keeps skills. */
+export const hyperframesSkill = () =>
+  [".claude", ".agents"].some((d) =>
+    existsSync(join(home(), d, "skills", "hyperframes", "SKILL.md")),
+  );
 
 const has = (bin: string) => Bun.which(bin) !== null;
 
@@ -21,16 +36,26 @@ export const NEEDS: Need[] = [
       CANDIDATES.some((c) => c && existsSync(c)),
   },
   {
+    tool: "the hyperframes skill",
+    for: "videos",
+    install:
+      "install it from https://github.com/heygen-com/hyperframes, or turn videos off",
+    found: hyperframesSkill,
+    video: true,
+  },
+  {
     tool: "npx",
     for: "videos (HyperFrames)",
-    install: "install Node.js, and the hyperframes skill",
+    install: "install Node.js 22 or later",
     found: () => has("npx"),
+    video: true,
   },
   {
     tool: "ffprobe",
     for: "checking a video's length",
     install: "brew install ffmpeg",
     found: () => has("ffprobe"),
+    video: true,
   },
   {
     tool: "osascript",
@@ -47,7 +72,8 @@ export const NEEDS: Need[] = [
 ];
 
 /** One line per missing tool: what it is for and how to get it. Empty when all are present. */
-export const missing = (needs = NEEDS) =>
+export const missing = (needs: Need[] = NEEDS, { video = true } = {}) =>
   needs
+    .filter((n) => video || !n.video)
     .filter((n) => !n.found())
     .map((n) => `missing: ${n.tool}, for ${n.for}: ${n.install}`);

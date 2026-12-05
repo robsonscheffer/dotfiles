@@ -270,6 +270,17 @@ describe("cli", () => {
     );
   });
 
+  test("a video needs videos on; settings lists video tools only then", () => {
+    const off = run("new", "video", "Promo");
+    expect(off.exitCode).toBe(1);
+    expect(off.stderr.toString()).toContain("set video on");
+    expect(run("settings").stdout.toString()).not.toContain("hyperframes skill");
+    const on = run("set", "video", "on").stdout.toString();
+    expect(on).toContain("Videos: on");
+    expect(on).toContain("missing: the hyperframes skill");
+    expect(run("new", "video", "Promo").exitCode).toBe(0);
+  });
+
   test("open with no match exits 1", () => {
     expect(run("open", "nothing-here").exitCode).toBe(1);
   });

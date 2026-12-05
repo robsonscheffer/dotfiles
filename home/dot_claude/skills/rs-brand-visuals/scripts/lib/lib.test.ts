@@ -8,7 +8,7 @@ import { fontFaceCss, resolvePack } from "./brand.ts";
 import { esc, fileUrl, html, raw, renderPage } from "./html.ts";
 import { ManyMatches, create, pick } from "./store.ts";
 import { clipArgs } from "./sys.ts";
-import { missing } from "./requirements.ts";
+import { hyperframesSkill, missing } from "./requirements.ts";
 import { finish, previewHandoff, readyHandoff } from "./finish.ts";
 
 let home: string;
@@ -188,5 +188,36 @@ describe("requirements", () => {
     expect(missing(needs)).toEqual([
       "missing: gone, for videos: brew install gone",
     ]);
+  });
+
+  test("tools only videos use are skipped while videos are off", () => {
+    const needs = [
+      { tool: "chrome", for: "PNGs", install: "x", found: () => false },
+      {
+        tool: "hyperframes",
+        for: "videos",
+        install: "y",
+        found: () => false,
+        video: true,
+      },
+    ];
+    expect(missing(needs, { video: false })).toEqual([
+      "missing: chrome, for PNGs: x",
+    ]);
+    expect(missing(needs, { video: true })).toHaveLength(2);
+  });
+
+  test("the hyperframes skill is found in ~/.claude/skills or ~/.agents/skills", () => {
+    const saved = process.env.HOME;
+    const home = mkdtempSync(join(tmpdir(), "gv-hf-"));
+    process.env.HOME = home;
+    try {
+      expect(hyperframesSkill()).toBe(false);
+      mkdirSync(join(home, ".agents", "skills", "hyperframes"), { recursive: true });
+      writeFileSync(join(home, ".agents", "skills", "hyperframes", "SKILL.md"), "x");
+      expect(hyperframesSkill()).toBe(true);
+    } finally {
+      process.env.HOME = saved;
+    }
   });
 });

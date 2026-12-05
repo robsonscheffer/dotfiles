@@ -74,9 +74,22 @@ describe("settings", () => {
         review: "render",
         ready: ["copy", "folder"],
         story: "ask",
+        video: "off",
       },
       setupDone: true,
     });
+  });
+
+  test("videos are off until setup or set turns them on", () => {
+    expect(readSettings().settings.video).toBe("off");
+    expect(words(defaults(), tokens())).toContain(
+      "Videos: off (to turn them on: /rs-brand-visuals set video on)",
+    );
+    saveSetup({ look: "calm", video: "on" });
+    expect(readSettings().settings.video).toBe("on");
+    setSetting("video", "off");
+    expect(readSettings().settings.video).toBe("off");
+    expect(() => setSetting("video", "maybe")).toThrow("on, off");
   });
 
   test("set rejects unknown keys and values; ready none is empty", () => {

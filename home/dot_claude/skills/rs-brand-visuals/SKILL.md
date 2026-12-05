@@ -9,7 +9,7 @@ description: >-
   dashboard", "title card", "end card", "intro card", "promo video", "QE video", "evidence video",
   "test fest video", "make it look like our template", "import brand from deck", "brand pack".
   Also opens, lists and finds saved visuals ("open my visuals", "find the signups chart").
-argument-hint: "[chart of DATA | video of PR or feature | title card] | open [words | id | --gallery] | list [words] | archive WORDS | restore WORDS | setup | settings | set KEY VALUE | learn TEXT | looks | elements | brand | import DECK.pptx | preview WORDS | where"
+argument-hint: "[chart of DATA | video of PR or feature | title card] | open [words | id | --gallery] | list [words] | archive WORDS | restore WORDS | setup | settings | set KEY VALUE | set video on | learn TEXT | looks | elements | brand | import DECK.pptx | preview WORDS | where"
 allowed-tools:
   - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/visuals.ts open *)
   - Bash(bun ~/.claude/skills/rs-brand-visuals/scripts/visuals.ts open)
@@ -62,9 +62,9 @@ stop. Otherwise, make a visual: follow the rest of this file.
 | `archive WORDS`           | `bun ~/.claude/skills/rs-brand-visuals/scripts/visuals.ts archive WORDS`: hides that visual from the gallery. Nothing is deleted. `restore WORDS` brings it back                            |
 | `where`                   | `bun ~/.claude/skills/rs-brand-visuals/scripts/visuals.ts where`: the output folder and which setting chose it                                                                              |
 | `brand`                   | `bun ~/.claude/skills/rs-brand-visuals/scripts/visuals.ts brand`: the brand pack in use and why                                                                                             |
-| `setup`                   | Run the first-run setup in [references/setup.md](references/setup.md): opens the looks page, asks three questions, saves them                                                              |
+| `setup`                   | Run the first-run setup in [references/setup.md](references/setup.md): opens the looks page, asks four questions (one is whether to make videos), saves them                                                              |
 | `settings`                | `bun ~/.claude/skills/rs-brand-visuals/scripts/visuals.ts settings`: the saved choices, and whether setup is still needed                                                                   |
-| `set KEY VALUE`           | `bun ~/.claude/skills/rs-brand-visuals/scripts/visuals.ts set KEY VALUE`: change one choice (`look`, `review`, `ready`, `story`, `output`). See `setup.md`                                  |
+| `set KEY VALUE`           | `bun ~/.claude/skills/rs-brand-visuals/scripts/visuals.ts set KEY VALUE`: change one choice (`look`, `review`, `ready`, `story`, `video`, `output`). See `setup.md`                                  |
 | `looks`                   | `bun ~/.claude/skills/rs-brand-visuals/scripts/visuals.ts looks`: opens a page showing the looks of the brand pack                                                                          |
 | `learn TEXT`              | `bun ~/.claude/skills/rs-brand-visuals/scripts/visuals.ts learn TEXT`: remember a one-line lesson for every future run. `learn --forget N` drops lesson N                                   |
 | `elements`                | `bun ~/.claude/skills/rs-brand-visuals/scripts/elements.ts`: builds `elements.html` with the pack's fonts, colors, logos and backgrounds, opens it                                         |
@@ -91,9 +91,14 @@ repeat the full path on each line rather than saving it in a variable.
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | A visual: numbers, a chart, a dashboard, a data mockup                | [references/charts.md](references/charts.md)                                                                 | `templates/visual.html`                                |
 | A timeline, steps, funnel, roadmap, matrix, table, card grid or quote | [references/patterns.md](references/patterns.md), then `brand.md`                                            | The pattern it names; build it in HTML or SVG          |
-| A video, film, promo or evidence reel                                 | [references/video.md](references/video.md) and [directions.md](references/directions.md), then `hyperframes` | `templates/title-card.html`, `templates/end-card.html` |
+| A video, film, promo or evidence reel (only when `settings` says `Videos: on`) | [references/video.md](references/video.md) and [directions.md](references/directions.md), then `hyperframes` | `templates/title-card.html`, `templates/end-card.html` |
 | A title card, end card, slide or branded HTML page                    | [references/brand.md](references/brand.md)                                                                   | `templates/title-card.html`, `templates/end-card.html` |
 | Use my brand, or import it from a deck                                | [references/brand-pack.md](references/brand-pack.md)                                                         | `scripts/import-pptx.ts`                               |
+
+Videos are optional and off by default, so charts, cards and patterns need nothing from
+HyperFrames. If someone asks for a video while `settings` says `Videos: off`, say so in one line
+and offer `/rs-brand-visuals set video on`; with their yes, run it and follow the video setup in
+[references/setup.md](references/setup.md).
 
 Other skills may load with this one. For documents and decks, the skill that owns the page
 layout owns the page, and this skill supplies visuals and cards. If `dataviz` also loads, use
@@ -123,7 +128,7 @@ Before the first visual, run `bun ~/.claude/skills/rs-brand-visuals/scripts/visu
 each tool this machine lacks; tell the user each one in a line, with its fix, and skip only the work that
 needs it. If it prints `setup: needed`, run setup as
 [references/setup.md](references/setup.md) says, then make the visual. Every visual then follows
-the saved choices: the look (colors of visuals, cards and scenes), whether a video is shown in
+the saved choices: the look (colors of visuals, cards and scenes), whether videos are on, whether a video is shown in
 HyperFrames before it renders, and what happens when a visual is ready. A look or step named in
 the request wins for that visual only.
 
@@ -205,7 +210,7 @@ path and that `/rs-brand-visuals open` opens it. Full steps, layout and settings
 | `references/video.md`        | HyperFrames steps, content rules, type sizes, motion, check fixes                                                                                                                                                                                                                                                     |
 | `references/directions.md`   | Four film directions (walk-through, one number, big words, evidence reel) and the `SPEC.md` shape                                                                                                                                                                                                                     |
 | `references/patterns.md`     | Generic diagram patterns (steps, funnel, timeline, roadmap, matrix, table, cards, quote) in the pack's frame and type scale                                                                                                                                                                                           |
-| `references/setup.md`        | First-run setup: the three questions, the saved choices, how to change them                                                                                                                                                                                                                                           |
+| `references/setup.md`        | First-run setup: the four questions, the saved choices, how to change them                                                                                                                                                                                                                                           |
 | `references/output.md`       | Where visuals are saved, the folder layout, finding them again                                                                                                                                                                                                                                                        |
 | `templates/`                 | `visual.html` (numbers, a chart, notes; three layouts), `pages/` (gallery, looks and elements page shells), `title-card.html`, `end-card.html`. No color and no font name in any of them                                                                                                                              |
 | `scripts/`                   | `visuals.ts` (the CLI: save, find, setup, page), `check-palette.ts`, `check-data.ts`, `check-pairs.ts`, `tokens-css.ts`, `stage-assets.ts` (a pack into a HyperFrames project), `import-pptx.ts` (a pack from a deck), `deck-shapes.ts`, `deck-pairs.ts`, `elements.ts`, `font-face.ts`, `snapshot.ts`; shared code in `scripts/lib/`. Run with bun |

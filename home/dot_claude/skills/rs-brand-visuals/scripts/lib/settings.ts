@@ -5,6 +5,7 @@
  *   look    a look from the brand pack (calm | deep | bold | soft in the bundled pack)
  *   review  preview | render                     before a video renders
  *   ready   any of copy, browser, folder, none    when a visual is ready
+ *   video   on | off                             videos need HyperFrames; off keeps the skill free of it
  *   story   ask | walk-through | one-number | big-words | evidence   (not asked at setup)
  */
 import { CMD, absoluteDir, readConfig, writeConfig } from "./config.ts";
@@ -14,6 +15,7 @@ export const STATIC_CHOICES = {
   review: ["preview", "render"],
   ready: ["copy", "browser", "folder"],
   story: ["ask", "walk-through", "one-number", "big-words", "evidence"],
+  video: ["on", "off"],
 } as const;
 export type Key = "look" | keyof typeof STATIC_CHOICES;
 
@@ -28,6 +30,7 @@ export type Settings = {
   review: string;
   ready: string[];
   story: string;
+  video: string;
 };
 
 export const defaults = (): Settings => ({
@@ -35,6 +38,7 @@ export const defaults = (): Settings => ({
   review: "preview",
   ready: ["copy", "browser"],
   story: "ask",
+  video: "off",
 });
 
 const isKey = (k: string): k is Key =>
@@ -122,7 +126,7 @@ export function setSetting(key: string, raw: string): string {
   if (key === "output") return writeConfig({ output_dir: absoluteDir(raw) });
   if (!isKey(key))
     throw new Error(
-      `unknown setting ${key}; use look, review, ready, story or output`,
+      `unknown setting ${key}; use look, review, ready, story, video or output`,
     );
   return writeConfig({ [key]: parseValue(key, raw) });
 }
@@ -162,8 +166,13 @@ export function describe(s: Settings, tokens: any): string {
     evidence: "evidence reel",
   }[s.story];
   const other = lookNames(tokens).find((n) => n !== s.look) ?? s.look;
+  const videos =
+    s.video === "on"
+      ? "on"
+      : `off (to turn them on: ${CMD} set video on)`;
   return [
     `Look: ${look}`,
+    `Videos: ${videos}`,
     `Before a video renders: ${review}`,
     `When a visual is ready: ${ready}`,
     `How a video is told: ${story}`,
